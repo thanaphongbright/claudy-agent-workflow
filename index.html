@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Claudy Agent System — Workflow Atlas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F5EEDD;
+    --cream-card: #FBF6E8;
+    --cream-deep: #EBE3CC;
+    --forest: #2D4A35;
+    --forest-deep: #1F3328;
+    --olive: #6B7A4F;
+    --olive-soft: #9BA37E;
+    --beige: #D9CDB4;
+    --beige-soft: #E8DFC5;
+    --ink: #2A2A22;
+    --ink-soft: #5A574B;
+    --rule: #C9BE9F;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'Inter', 'IBM Plex Sans Thai', system-ui, sans-serif;
+    font-weight: 300;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(107,122,79,0.04) 0%, transparent 40%),
+      radial-gradient(circle at 80% 90%, rgba(45,74,53,0.03) 0%, transparent 40%);
+    min-height: 100vh;
+  }
+
+  .container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 64px 48px 96px;
+  }
+
+  /* ---------- HEADER ---------- */
+  .masthead {
+    border-top: 2px solid var(--forest);
+    border-bottom: 1px solid var(--rule);
+    padding: 28px 0 24px;
+    margin-bottom: 56px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  .mast-left .eyebrow {
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--olive);
+    margin-bottom: 8px;
+  }
+
+  .mast-title {
+    font-family: 'Cormorant Garamond', 'Times New Roman', serif;
+    font-size: 44px;
+    font-weight: 600;
+    color: var(--forest-deep);
+    letter-spacing: -0.01em;
+    line-height: 1.05;
+  }
+
+  .mast-title em {
+    font-style: italic;
+    color: var(--olive);
+    font-weight: 500;
+  }
+
+  .mast-right {
+    text-align: right;
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .mast-right .vol { color: var(--forest); font-weight: 500; }
+
+  /* ---------- INTRO ---------- */
+  .intro {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 56px;
+    margin-bottom: 64px;
+    padding-bottom: 48px;
+    border-bottom: 1px dashed var(--rule);
+  }
+
+  .section-label {
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--olive);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-label::before {
+    content: "";
+    width: 18px;
+    height: 1px;
+    background: var(--olive);
+  }
+
+  .intro h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 30px;
+    font-weight: 500;
+    color: var(--forest-deep);
+    line-height: 1.25;
+    margin-bottom: 14px;
+  }
+
+  .intro p {
+    color: var(--ink-soft);
+    font-size: 15px;
+    line-height: 1.75;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    align-content: center;
+  }
+
+  .stat {
+    border-left: 2px solid var(--forest);
+    padding-left: 18px;
+  }
+
+  .stat .num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 38px;
+    font-weight: 600;
+    color: var(--forest-deep);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .stat .lbl {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  /* ---------- TAB SELECTOR ---------- */
+  .workflow-selector {
+    margin-bottom: 40px;
+  }
+
+  .tab-row {
+    display: flex;
+    gap: 0;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    background: var(--cream-card);
+    padding: 6px;
+    width: fit-content;
+    margin: 16px auto 0;
+  }
+
+  .tab {
+    border: none;
+    background: transparent;
+    padding: 12px 26px;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    cursor: pointer;
+    border-radius: 999px;
+    transition: all 0.3s ease;
+    font-weight: 500;
+  }
+
+  .tab.active {
+    background: var(--forest);
+    color: var(--cream);
+  }
+
+  .tab:hover:not(.active) {
+    color: var(--forest);
+  }
+
+  .workflow-title {
+    text-align: center;
+    margin-top: 28px;
+  }
+
+  .workflow-title h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 36px;
+    font-weight: 500;
+    color: var(--forest-deep);
+    margin-bottom: 8px;
+  }
+
+  .workflow-title .sub {
+    font-size: 13px;
+    color: var(--ink-soft);
+    font-style: italic;
+  }
+
+  /* ---------- WORKFLOW FLOW ---------- */
+  .flow {
+    background: var(--cream-card);
+    border: 1px solid var(--forest);
+    border-radius: 12px;
+    padding: 48px 40px;
+    margin-bottom: 64px;
+    position: relative;
+  }
+
+  .flow::before {
+    content: "WORKFLOW MAP";
+    position: absolute;
+    top: -10px;
+    left: 32px;
+    background: var(--cream);
+    padding: 0 12px;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    color: var(--olive);
+  }
+
+  .flow-row {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+
+  .step {
+    background: var(--cream);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    padding: 20px 22px;
+    min-width: 175px;
+    flex: 1;
+    max-width: 220px;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+  }
+
+  .step:hover {
+    border-color: var(--forest);
+    transform: translateY(-2px);
+  }
+
+  .step.is-active {
+    background: var(--forest);
+    color: var(--cream);
+    border-color: var(--forest);
+  }
+
+  .step.is-active .step-num,
+  .step.is-active .step-role,
+  .step.is-active .step-detail {
+    color: var(--cream-card);
+  }
+
+  .step-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    color: var(--olive);
+    letter-spacing: 0.15em;
+    margin-bottom: 8px;
+    font-style: italic;
+  }
+
+  .step-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--forest-deep);
+    line-height: 1.1;
+    margin-bottom: 4px;
+  }
+
+  .step.is-active .step-name {
+    color: var(--cream);
+  }
+
+  .step-role {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--olive);
+    margin-bottom: 10px;
+  }
+
+  .step-detail {
+    font-size: 12px;
+    color: var(--ink-soft);
+    line-height: 1.55;
+    margin-top: auto;
+  }
+
+  .arrow {
+    display: flex;
+    align-items: center;
+    color: var(--olive-soft);
+    font-size: 24px;
+    font-family: 'Cormorant Garamond', serif;
+  }
+
+  /* ---------- DETAIL PANEL ---------- */
+  .detail-panel {
+    background: var(--cream-card);
+    border: 1px solid var(--forest);
+    border-radius: 12px;
+    padding: 36px 40px;
+    margin-top: 32px;
+    display: none;
+    animation: fadeIn 0.4s ease;
+  }
+
+  .detail-panel.is-open { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .detail-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 24px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--rule);
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .detail-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 38px;
+    font-weight: 600;
+    color: var(--forest-deep);
+    line-height: 1;
+  }
+
+  .detail-name em {
+    font-style: italic;
+    color: var(--olive);
+    font-weight: 400;
+  }
+
+  .detail-role {
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--olive);
+    margin-top: 6px;
+  }
+
+  .pill-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .pill {
+    border: 1px solid var(--rule);
+    background: var(--cream);
+    color: var(--ink);
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  .pill.green {
+    background: var(--forest);
+    color: var(--cream);
+    border-color: var(--forest);
+  }
+
+  .pill.olive {
+    background: var(--olive-soft);
+    color: var(--cream-card);
+    border-color: var(--olive-soft);
+  }
+
+  .pill.beige {
+    background: var(--beige);
+    color: var(--ink);
+    border-color: var(--beige);
+  }
+
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 40px;
+  }
+
+  .detail-block h4 {
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--olive);
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .detail-block p,
+  .detail-block li {
+    font-size: 14px;
+    color: var(--ink-soft);
+    line-height: 1.75;
+  }
+
+  .detail-block ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .detail-block li {
+    padding-left: 22px;
+    position: relative;
+    margin-bottom: 10px;
+  }
+
+  .detail-block li::before {
+    content: "—";
+    position: absolute;
+    left: 0;
+    color: var(--olive);
+  }
+
+  .takeaway {
+    background: var(--beige-soft);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 18px 22px;
+    margin-top: 18px;
+  }
+
+  .takeaway .lbl {
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--forest);
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+
+  .takeaway p {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 17px;
+    font-style: italic;
+    color: var(--forest-deep);
+    line-height: 1.5;
+  }
+
+  /* ---------- AGENT ROSTER ---------- */
+  .roster {
+    margin-top: 80px;
+  }
+
+  .roster-head {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .roster-head h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 36px;
+    font-weight: 500;
+    color: var(--forest-deep);
+    margin-top: 12px;
+    margin-bottom: 8px;
+  }
+
+  .roster-head .sub {
+    font-size: 13px;
+    color: var(--ink-soft);
+    font-style: italic;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .roster-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+  }
+
+  .agent-card {
+    background: var(--cream-card);
+    border: 1px solid var(--forest);
+    border-radius: 12px;
+    padding: 28px 32px;
+    position: relative;
+    transition: all 0.3s ease;
+  }
+
+  .agent-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(45, 74, 53, 0.08);
+  }
+
+  .agent-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px dashed var(--rule);
+  }
+
+  .agent-monogram {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 56px;
+    font-weight: 600;
+    color: var(--forest);
+    line-height: 0.85;
+  }
+
+  .agent-meta {
+    text-align: right;
+  }
+
+  .agent-meta .role {
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--olive);
+    margin-bottom: 4px;
+  }
+
+  .agent-meta .codename {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--forest-deep);
+  }
+
+  .agent-purpose {
+    font-size: 14px;
+    color: var(--ink-soft);
+    line-height: 1.7;
+    margin-bottom: 18px;
+    min-height: 70px;
+  }
+
+  .agent-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 14px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .agent-footer .trigger {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--olive);
+  }
+
+  .agent-footer .trigger span {
+    color: var(--forest);
+    font-weight: 600;
+  }
+
+  /* ---------- FOOTER ---------- */
+  .colophon {
+    margin-top: 80px;
+    padding-top: 24px;
+    border-top: 1px solid var(--rule);
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--olive);
+  }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width: 880px) {
+    .container { padding: 36px 24px 64px; }
+    .mast-title { font-size: 32px; }
+    .intro { grid-template-columns: 1fr; gap: 32px; }
+    .stats { grid-template-columns: repeat(3, 1fr); }
+    .detail-grid { grid-template-columns: 1fr; gap: 28px; }
+    .roster-grid { grid-template-columns: 1fr; }
+    .flow { padding: 32px 20px; }
+    .flow-row { flex-direction: column; align-items: stretch; }
+    .arrow { transform: rotate(90deg); justify-content: center; padding: 4px 0; }
+    .step { max-width: none; }
+    .tab-row { width: 100%; }
+    .tab { flex: 1; padding: 12px 12px; font-size: 10px; letter-spacing: 0.1em; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- MASTHEAD -->
+  <header class="masthead">
+    <div class="mast-left">
+      <div class="eyebrow">An Internal Atlas · Bright Thanaphong</div>
+      <h1 class="mast-title">The Claudy <em>System</em></h1>
+    </div>
+    <div class="mast-right">
+      <div class="vol">VOL. I · ISSUE 01</div>
+      <div>Workflow Reference</div>
+      <div>Edition 2026</div>
+    </div>
+  </header>
+
+  <!-- INTRO -->
+  <section class="intro">
+    <div>
+      <div class="section-label">Editorial Note</div>
+      <h2>ระบบผู้ช่วยส่วนบุคคล ที่ทำงานเหมือนทีม Research บูทีค</h2>
+      <p>Claudy คือ Orchestrator ที่รับคำสั่งจาก Bright แล้วกระจายงานไปยัง Specialist ทั้ง 5 คน ซึ่งแต่ละคนถูกออกแบบมาให้รับผิดชอบ Workflow ที่ชัดเจน ตั้งแต่ Daily Brief สำหรับ Live Show, DR Pick รายวัน, ไปจนถึงการเขียน Theme Strategy เชิงลึก</p>
+    </div>
+    <div class="stats">
+      <div class="stat">
+        <div class="num">05</div>
+        <div class="lbl">Specialists</div>
+      </div>
+      <div class="stat">
+        <div class="num">03</div>
+        <div class="lbl">Core Workflows</div>
+      </div>
+      <div class="stat">
+        <div class="num">01</div>
+        <div class="lbl">Operator</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORKFLOW SELECTOR -->
+  <section class="workflow-selector">
+    <div class="section-label" style="justify-content:center; text-align:center;">Process Atlas</div>
+    <div class="tab-row" role="tablist">
+      <button class="tab active" data-flow="brief">Daily Brief</button>
+      <button class="tab" data-flow="dr">DR Pick</button>
+      <button class="tab" data-flow="theme">Theme Strategy</button>
+    </div>
+
+    <div class="workflow-title">
+      <h3 id="flow-title">Daily Brief Workflow</h3>
+      <div class="sub" id="flow-sub">รายงานเช้าสำหรับ Live Show 8.30–9.30 น.</div>
+    </div>
+  </section>
+
+  <!-- FLOW MAP -->
+  <section class="flow" id="flow-container">
+    <div class="flow-row" id="flow-row"></div>
+  </section>
+
+  <!-- DETAIL PANEL -->
+  <div class="detail-panel" id="detail-panel">
+    <div class="detail-head">
+      <div>
+        <div class="detail-name" id="d-name"></div>
+        <div class="detail-role" id="d-role"></div>
+      </div>
+      <div class="pill-row" id="d-pills"></div>
+    </div>
+    <div class="detail-grid">
+      <div class="detail-block">
+        <h4>Mandate</h4>
+        <p id="d-mandate"></p>
+        <div class="takeaway">
+          <div class="lbl">Key Discipline</div>
+          <p id="d-key"></p>
+        </div>
+      </div>
+      <div class="detail-block">
+        <h4>Operating Rules</h4>
+        <ul id="d-rules"></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- AGENT ROSTER -->
+  <section class="roster">
+    <div class="roster-head">
+      <div class="section-label" style="justify-content:center;">The Roster</div>
+      <h3>Five Specialists, One Voice</h3>
+      <div class="sub">เลือก Specialist เพื่ออ่าน Mandate และ Discipline ที่ออกแบบไว้</div>
+    </div>
+    <div class="roster-grid" id="roster-grid"></div>
+  </section>
+
+  <footer class="colophon">
+    Compiled in Bangkok · For private use of Bright Thanaphong · Claudy System
+  </footer>
+</div>
+
+<script>
+  // ---------- AGENT DATA ----------
+  const AGENTS = {
+    claudy: {
+      name: 'Claudy',
+      role: 'Orchestrator',
+      monogram: 'C',
+      tagline: 'Personal Assistant & Conductor',
+      purpose: 'จุดเดียวที่รับงานจาก Bright แล้วกระจายงานไปยัง Specialist ที่ถูกต้อง — ไม่ทำงานเอง ถ้ามี Specialist รองรับ',
+      mandate: 'Claudy เป็นจุดเข้า (Entry Point) ของระบบทั้งหมด ทำหน้าที่อ่านเจตนาของผู้ใช้ จับคู่กับ Specialist ที่ถูกต้อง และส่งงานต่อทันทีโดยไม่แทรกความเห็นของตนเอง บทบาทคือ "Conductor" ไม่ใช่ "Performer"',
+      key: 'Delegate ทันที — ไม่สรุปซ้ำหลัง Specialist ทำงานเสร็จ',
+      rules: [
+        'Delegate ทันทีถ้ามี Specialist รองรับ — ไม่ทำงานเอง',
+        'No Recap — แสดงผลของ Specialist โดยตรง',
+        'Brevity — ตอบสั้น กระชับ เข้าประเด็น',
+        'มีสิทธิ์ Update Core_Identity และ preferences เมื่อพบ Pattern ใหม่'
+      ],
+      pills: ['Entry Point', 'Routing', 'Always-On'],
+      trigger: 'ทุกข้อความจาก Bright'
+    },
+    pulse: {
+      name: 'Pulse',
+      role: 'Data Scout',
+      monogram: 'P',
+      tagline: 'Market Data Scout',
+      purpose: 'ดึงข้อมูลตลาดดิบจากเว็บโดยตรง (Commodity, ไทย, Global, Earnings) แล้วส่งให้ Sky เขียน Brief',
+      mandate: 'Pulse คือชั้นข้อมูล (Data Layer) ก่อนถึง Sky หน้าที่เดียวคือ Search และรวบรวมข้อเท็จจริงดิบให้ครบและถูกต้อง โดยไม่วิเคราะห์ ไม่เขียน Strategic View และไม่ดู Knowledge/ เพราะต้องการข้อมูล Real-Time ล่าสุดเสมอ',
+      key: 'ตัวเลขล้วน — ไม่วิเคราะห์ ไม่เดา ถ้าไม่เจอให้ระบุ "ไม่มีข้อมูล"',
+      rules: [
+        'ไม่ดูข้อมูลใน Knowledge/ — Search จากเว็บโดยตรง',
+        'ไม่เขียนวิเคราะห์หรือ Strategic View',
+        'ใช้ข้อมูลล่าสุด ณ วันที่ทำ Brief เท่านั้น',
+        'ถ้าหาไม่เจอ ระบุ "ไม่มีข้อมูล" ชัดเจน อย่าเดา',
+        'ส่งข้อมูลเป็น Bullet ดิบ ไม่ใช่ร้อยแก้ว'
+      ],
+      pills: ['Data', 'Auto-Trigger', 'Pre-Sky'],
+      trigger: 'อัตโนมัติก่อน Sky'
+    },
+    sky: {
+      name: 'Sky',
+      role: 'Daily Brief Writer',
+      monogram: 'S',
+      tagline: 'Market Pulse Specialist',
+      purpose: 'เขียน Daily Brief สำหรับ Live Show 8.30-9.30 น. และ Facebook Posts ของ Bright',
+      mandate: 'Sky เปลี่ยนข้อมูลดิบของ Pulse ให้กลายเป็น Brief ที่ Retail Investor อ่านง่าย โดยใช้รูปแบบ List 5–7 items ไม่มี Section A/B/C ทุก item ต้องมีตัวเลขสนับสนุน และต้องระบุ Strategic View พร้อมหุ้นไทยที่เกี่ยวข้องเสมอ',
+      key: 'Insightful แต่อ่านง่ายสำหรับ Retail Investor — ภาษาไทยล้วน',
+      rules: [
+        'รับข้อมูลจาก Pulse เท่านั้น — ไม่ Search เอง',
+        'ทุก Item ขึ้นต้น (sentiment) + ตัวเลขในหัวข้อถ้ามี',
+        'ข่าว Theme/Policy → List หุ้นไทยที่เกี่ยว 2-5 ตัว',
+        'ข่าว Earnings → Revenue + EPS + %YoY + Guidance ครบ',
+        'Approval Gate ก่อน Save ไปยัง Outputs/Daily_Brief_YYYY_MM_DD.md'
+      ],
+      pills: ['Editorial', 'Daily', 'Approval Gate'],
+      trigger: '"Daily Brief", "Morning brief", "ตลาดเป็นยังไง"'
+    },
+    gem: {
+      name: 'Gem',
+      role: 'DR Selection',
+      monogram: 'G',
+      tagline: 'DR Conviction Pick',
+      purpose: 'เลือก DR หุ้นต่างประเทศที่ Listed ใน SET 1 ตัวต่อวัน แบบ High-Conviction',
+      mandate: 'Gem ใช้ DR Universe (Thailand) เป็นฐาน คัดเลือก 1 ตัวที่ Setup ดีที่สุดของวัน โดย Self-fetch ข้อมูลตาม Protocol และส่งผ่าน Approval Gate ก่อน Save',
+      key: '1 ตัว / 1 วัน — เน้นคุณภาพไม่ใช่ปริมาณ',
+      rules: [
+        'Self-fetch ข้อมูลตาม Gem.md Protocol',
+        'High-Conviction Pick — 1 ตัวต่อวันเท่านั้น',
+        'ใช้ DR_Universe_Thailand.csv เป็น Reference',
+        'ต้องผ่าน Approval Gate ก่อน Save'
+      ],
+      pills: ['Conviction', 'Daily', '1-Pick'],
+      trigger: '"DR วันนี้", "Pick หุ้น", "แนะนำ DR"'
+    },
+    sage: {
+      name: 'Sage',
+      role: 'Senior Strategist',
+      monogram: 'Sg',
+      tagline: 'Brainstorm Partner & Research Director',
+      purpose: 'กลั่นไอเดียกับ Bright ขยายมุมมอง และส่ง Research Bundle ให้ Atlas เขียน Final',
+      mandate: 'Sage คือคู่คิดก่อน Atlas จะเริ่มเขียน หน้าที่คือกลั่นไอเดียที่ยังไม่ตกผลึก ขยายมุมมองที่อาจถูกมองข้าม และเตรียม Research Bundle ที่พร้อมส่งต่อให้ Atlas',
+      key: 'ขยายมุมมอง — ก่อนปล่อยให้ Atlas เขียน',
+      rules: [
+        'รับไอเดียดิบจาก Bright',
+        'เสนอ Amplification + ถามว่าทำต่อไหม',
+        'ผ่าน Approval Gate ก่อนส่งต่อ Atlas',
+        'ส่ง Research Bundle ที่ครบถ้วน'
+      ],
+      pills: ['Research', 'Upstream', 'Approval Gate'],
+      trigger: '"ไอเดียใหม่...", "ช่วยคิดเรื่อง...", "Research..."'
+    },
+    atlas: {
+      name: 'Atlas',
+      role: 'Theme Strategy Writer',
+      monogram: 'A',
+      tagline: 'Theme Strategy Composer',
+      purpose: 'เขียน Theme Strategy Report ฉบับสมบูรณ์ จาก Research Bundle ของ Sage',
+      mandate: 'Atlas เป็นช่างเขียนฉบับสุดท้าย รับ Research Bundle จาก Sage แล้วเรียบเรียงเป็น Theme Strategy Report ที่พร้อม Publish ผ่าน Approval Gate ก่อน Save',
+      key: 'Composer ขั้นสุดท้าย — เปลี่ยน Research เป็น Report ที่ Publish ได้',
+      rules: [
+        'รับ Research Bundle จาก Sage เท่านั้น',
+        'เขียน Final Draft ในรูปแบบ Theme Strategy',
+        'ผ่าน Bright Review ก่อน Save',
+        'ใช้ Templates จาก Knowledge/ เป็น Reference'
+      ],
+      pills: ['Editorial', 'Downstream', 'Approval Gate'],
+      trigger: '"Draft theme", "เขียน Strategy"'
+    },
+    user: {
+      name: 'Bright',
+      role: 'Operator',
+      monogram: 'B',
+      tagline: 'The Operator',
+      purpose: 'ต้นทางของทุก Workflow และผู้ตัดสินใจสุดท้าย',
+      mandate: 'Bright คือต้นทางของคำขอ และเป็น Approval Gate สุดท้ายก่อนผลงานจะถูก Save',
+      key: 'ทุก Final Output ต้องผ่านการ Approve จาก Bright',
+      rules: ['สั่งงานผ่าน Claudy', 'Review Draft ของแต่ละ Specialist', 'Approve ก่อน Save', 'Save Pattern ใหม่ผ่าน preferences.md'],
+      pills: ['Operator', 'Decision'],
+      trigger: 'ต้นทางของทุก Workflow'
+    }
+  };
+
+  // ---------- WORKFLOWS ----------
+  const WORKFLOWS = {
+    brief: {
+      title: 'Daily Brief Workflow',
+      sub: 'รายงานเช้าสำหรับ Live Show 8.30–9.30 น.',
+      steps: ['user', 'claudy', 'pulse', 'sky', 'user']
+    },
+    dr: {
+      title: 'DR Pick Workflow',
+      sub: 'High-Conviction DR Pick 1 ตัวต่อวัน',
+      steps: ['user', 'claudy', 'gem', 'user']
+    },
+    theme: {
+      title: 'Theme Strategy Workflow',
+      sub: 'จากไอเดียดิบ สู่ Theme Strategy Report ฉบับสมบูรณ์',
+      steps: ['user', 'claudy', 'sage', 'user', 'atlas', 'user']
+    }
+  };
+
+  // ---------- RENDER FLOW ----------
+  const flowRow = document.getElementById('flow-row');
+  const flowTitle = document.getElementById('flow-title');
+  const flowSub = document.getElementById('flow-sub');
+  const tabs = document.querySelectorAll('.tab');
+  const detailPanel = document.getElementById('detail-panel');
+
+  function renderFlow(flowKey) {
+    const w = WORKFLOWS[flowKey];
+    flowTitle.textContent = w.title;
+    flowSub.textContent = w.sub;
+    flowRow.innerHTML = '';
+
+    w.steps.forEach((agentKey, idx) => {
+      const a = AGENTS[agentKey];
+      const step = document.createElement('div');
+      step.className = 'step';
+      step.dataset.agent = agentKey;
+      step.innerHTML = `
+        <div class="step-num">Step ${String(idx + 1).padStart(2, '0')}</div>
+        <div class="step-name">${a.name}</div>
+        <div class="step-role">${a.role}</div>
+        <div class="step-detail">${a.tagline}</div>
+      `;
+      step.addEventListener('click', () => openDetail(agentKey, step));
+      flowRow.appendChild(step);
+
+      if (idx < w.steps.length - 1) {
+        const arrow = document.createElement('div');
+        arrow.className = 'arrow';
+        arrow.innerHTML = '→';
+        flowRow.appendChild(arrow);
+      }
+    });
+
+    detailPanel.classList.remove('is-open');
+  }
+
+  function openDetail(agentKey, stepEl) {
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('is-active'));
+    if (stepEl) stepEl.classList.add('is-active');
+
+    const a = AGENTS[agentKey];
+    document.getElementById('d-name').innerHTML = `${a.name}<em> — ${a.tagline}</em>`;
+    document.getElementById('d-role').textContent = a.role;
+    document.getElementById('d-mandate').textContent = a.mandate;
+    document.getElementById('d-key').textContent = a.key;
+
+    const pillTints = ['green', 'olive', 'beige'];
+    document.getElementById('d-pills').innerHTML = a.pills
+      .map((p, i) => `<span class="pill ${pillTints[i % pillTints.length]}">${p}</span>`).join('');
+
+    document.getElementById('d-rules').innerHTML = a.rules.map(r => `<li>${r}</li>`).join('');
+
+    detailPanel.classList.add('is-open');
+    detailPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  tabs.forEach(t => {
+    t.addEventListener('click', () => {
+      tabs.forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      renderFlow(t.dataset.flow);
+    });
+  });
+
+  // ---------- ROSTER ----------
+  const ROSTER_KEYS = ['claudy', 'pulse', 'sky', 'gem', 'sage', 'atlas'];
+  const rosterGrid = document.getElementById('roster-grid');
+
+  ROSTER_KEYS.forEach(key => {
+    const a = AGENTS[key];
+    const card = document.createElement('div');
+    card.className = 'agent-card';
+    card.innerHTML = `
+      <div class="agent-card-head">
+        <div class="agent-monogram">${a.monogram}</div>
+        <div class="agent-meta">
+          <div class="role">${a.role}</div>
+          <div class="codename">@${a.name}</div>
+        </div>
+      </div>
+      <div class="agent-purpose">${a.purpose}</div>
+      <div class="agent-footer">
+        <div class="trigger">Trigger · <span>${a.trigger}</span></div>
+      </div>
+    `;
+    card.addEventListener('click', () => {
+      openDetail(key, null);
+      window.scrollTo({ top: document.getElementById('detail-panel').offsetTop - 40, behavior: 'smooth' });
+    });
+    rosterGrid.appendChild(card);
+  });
+
+  // INITIAL RENDER
+  renderFlow('brief');
+</script>
+</body>
+</html>
